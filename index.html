@@ -182,8 +182,8 @@
     </div>
 
     <div class="field">
-      <label for="lat">🗺️ φ — Latitudine del luogo del matrimonio <span class="hint">(Milano ≈ 45.5, Roma ≈ 41.9, Napoli ≈ 40.8, Palermo ≈ 38.1)</span></label>
-      <input type="number" id="lat" min="35" max="47.5" step="0.1" value="41.9">
+      <label for="lat">🗺️ φ — Provincia del matrimonio</label>
+      <select id="lat"></select>
     </div>
   </form>
 
@@ -208,7 +208,126 @@
 </main>
 
 <script>
+  const PROVINCE = [
+{"sigla": "AG", "provincia": "Agrigento", "lat": 37.312},
+{"sigla": "AL", "provincia": "Alessandria", "lat": 44.835},
+{"sigla": "AN", "provincia": "Ancona", "lat": 43.48},
+{"sigla": "AR", "provincia": "Arezzo", "lat": 43.517},
+{"sigla": "AP", "provincia": "Ascoli Piceno", "lat": 42.883},
+{"sigla": "AT", "provincia": "Asti", "lat": 44.826},
+{"sigla": "AV", "provincia": "Avellino", "lat": 40.997},
+{"sigla": "BA", "provincia": "Bari", "lat": 41.126},
+{"sigla": "BT", "provincia": "Barletta-Andria-Trani", "lat": 41.321},
+{"sigla": "BL", "provincia": "Belluno", "lat": 46.281},
+{"sigla": "BN", "provincia": "Benevento", "lat": 41.248},
+{"sigla": "BG", "provincia": "Bergamo", "lat": 45.757},
+{"sigla": "BI", "provincia": "Biella", "lat": 45.567},
+{"sigla": "BO", "provincia": "Bologna", "lat": 44.494},
+{"sigla": "BZ", "provincia": "Bolzano/Bozen", "lat": 46.656},
+{"sigla": "BS", "provincia": "Brescia", "lat": 45.78},
+{"sigla": "BR", "provincia": "Brindisi", "lat": 40.636},
+{"sigla": "CA", "provincia": "Cagliari", "lat": 39.217},
+{"sigla": "CL", "provincia": "Caltanissetta", "lat": 37.49},
+{"sigla": "CB", "provincia": "Campobasso", "lat": 41.717},
+{"sigla": "CE", "provincia": "Caserta", "lat": 41.203},
+{"sigla": "CT", "provincia": "Catania", "lat": 37.502},
+{"sigla": "CZ", "provincia": "Catanzaro", "lat": 38.83},
+{"sigla": "CH", "provincia": "Chieti", "lat": 42.103},
+{"sigla": "CO", "provincia": "Como", "lat": 45.939},
+{"sigla": "CS", "provincia": "Cosenza", "lat": 39.597},
+{"sigla": "CR", "provincia": "Cremona", "lat": 45.221},
+{"sigla": "KR", "provincia": "Crotone", "lat": 39.187},
+{"sigla": "CN", "provincia": "Cuneo", "lat": 44.458},
+{"sigla": "EN", "provincia": "Enna", "lat": 37.567},
+{"sigla": "FM", "provincia": "Fermo", "lat": 43.092},
+{"sigla": "FE", "provincia": "Ferrara", "lat": 44.767},
+{"sigla": "FI", "provincia": "Firenze", "lat": 43.77},
+{"sigla": "FG", "provincia": "Foggia", "lat": 41.503},
+{"sigla": "FC", "provincia": "Forlì-Cesena", "lat": 44.223},
+{"sigla": "FR", "provincia": "Frosinone", "lat": 41.628},
+{"sigla": "GE", "provincia": "Genova", "lat": 44.407},
+{"sigla": "GO", "provincia": "Gorizia", "lat": 45.944},
+{"sigla": "GR", "provincia": "Grosseto", "lat": 42.775},
+{"sigla": "IM", "provincia": "Imperia", "lat": 43.958},
+{"sigla": "IS", "provincia": "Isernia", "lat": 41.649},
+{"sigla": "AQ", "provincia": "L'Aquila", "lat": 42.137},
+{"sigla": "SP", "provincia": "La Spezia", "lat": 44.238},
+{"sigla": "LT", "provincia": "Latina", "lat": 41.46},
+{"sigla": "LE", "provincia": "Lecce", "lat": 40.152},
+{"sigla": "LC", "provincia": "Lecco", "lat": 45.901},
+{"sigla": "LI", "provincia": "Livorno", "lat": 42.79},
+{"sigla": "LO", "provincia": "Lodi", "lat": 45.261},
+{"sigla": "LU", "provincia": "Lucca", "lat": 44.018},
+{"sigla": "MC", "provincia": "Macerata", "lat": 43.153},
+{"sigla": "MN", "provincia": "Mantova", "lat": 45.169},
+{"sigla": "MS", "provincia": "Massa-Carrara", "lat": 44.036},
+{"sigla": "MT", "provincia": "Matera", "lat": 40.448},
+{"sigla": "ME", "provincia": "Messina", "lat": 38.194},
+{"sigla": "MI", "provincia": "Milano", "lat": 45.467},
+{"sigla": "MO", "provincia": "Modena", "lat": 44.538},
+{"sigla": "MB", "provincia": "Monza e della Brianza", "lat": 45.583},
+{"sigla": "NA", "provincia": "Napoli", "lat": 40.836},
+{"sigla": "NO", "provincia": "Novara", "lat": 45.584},
+{"sigla": "NU", "provincia": "Nuoro", "lat": 40.128},
+{"sigla": "OR", "provincia": "Oristano", "lat": 40.027},
+{"sigla": "PD", "provincia": "Padova", "lat": 45.408},
+{"sigla": "PA", "provincia": "Palermo", "lat": 38.111},
+{"sigla": "PR", "provincia": "Parma", "lat": 44.801},
+{"sigla": "PV", "provincia": "Pavia", "lat": 45.037},
+{"sigla": "PG", "provincia": "Perugia", "lat": 43.107},
+{"sigla": "PU", "provincia": "Pesaro e Urbino", "lat": 43.91},
+{"sigla": "PE", "provincia": "Pescara", "lat": 42.31},
+{"sigla": "PC", "provincia": "Piacenza", "lat": 44.848},
+{"sigla": "PI", "provincia": "Pisa", "lat": 43.716},
+{"sigla": "PT", "provincia": "Pistoia", "lat": 43.974},
+{"sigla": "PN", "provincia": "Pordenone", "lat": 45.956},
+{"sigla": "PZ", "provincia": "Potenza", "lat": 40.518},
+{"sigla": "PO", "provincia": "Prato", "lat": 43.936},
+{"sigla": "RG", "provincia": "Ragusa", "lat": 36.922},
+{"sigla": "RA", "provincia": "Ravenna", "lat": 44.364},
+{"sigla": "RC", "provincia": "Reggio Calabria", "lat": 38.104},
+{"sigla": "RE", "provincia": "Reggio nell'Emilia", "lat": 44.609},
+{"sigla": "RI", "provincia": "Rieti", "lat": 42.415},
+{"sigla": "RN", "provincia": "Rimini", "lat": 43.947},
+{"sigla": "RM", "provincia": "Roma", "lat": 41.893},
+{"sigla": "RO", "provincia": "Rovigo", "lat": 44.977},
+{"sigla": "SA", "provincia": "Salerno", "lat": 40.419},
+{"sigla": "SS", "provincia": "Sassari", "lat": 40.778},
+{"sigla": "SV", "provincia": "Savona", "lat": 44.233},
+{"sigla": "SI", "provincia": "Siena", "lat": 43.167},
+{"sigla": "SR", "provincia": "Siracusa", "lat": 37.065},
+{"sigla": "SO", "provincia": "Sondrio", "lat": 46.323},
+{"sigla": "SU", "provincia": "Sud Sardegna", "lat": 39.165},
+{"sigla": "TA", "provincia": "Taranto", "lat": 40.549},
+{"sigla": "TE", "provincia": "Teramo", "lat": 42.658},
+{"sigla": "TR", "provincia": "Terni", "lat": 42.654},
+{"sigla": "TO", "provincia": "Torino", "lat": 45.068},
+{"sigla": "TP", "provincia": "Trapani", "lat": 38.017},
+{"sigla": "TN", "provincia": "Trento", "lat": 46.066},
+{"sigla": "TV", "provincia": "Treviso", "lat": 45.807},
+{"sigla": "TS", "provincia": "Trieste", "lat": 45.65},
+{"sigla": "UD", "provincia": "Udine", "lat": 46.063},
+{"sigla": "AO", "provincia": "Valle d'Aosta/Vallée d'Aoste", "lat": 45.737},
+{"sigla": "VA", "provincia": "Varese", "lat": 45.84},
+{"sigla": "VE", "provincia": "Venezia", "lat": 45.437},
+{"sigla": "VB", "provincia": "Verbano-Cusio-Ossola", "lat": 45.938},
+{"sigla": "VC", "provincia": "Vercelli", "lat": 45.555},
+{"sigla": "VR", "provincia": "Verona", "lat": 45.438},
+{"sigla": "VV", "provincia": "Vibo Valentia", "lat": 38.627},
+{"sigla": "VI", "provincia": "Vicenza", "lat": 45.635},
+{"sigla": "VT", "provincia": "Viterbo", "lat": 42.494}
+  ];
+
   const $ = id => document.getElementById(id);
+
+  const sel = document.getElementById("lat");
+  for (const p of PROVINCE) {
+    const o = document.createElement("option");
+    o.value = p.lat;
+    o.textContent = `${p.provincia} (${p.sigla}) — φ ${p.lat.toFixed(1)}`;
+    if (p.sigla === "RM") o.selected = true;
+    sel.appendChild(o);
+  }
   const inputs = ["adulti", "bambini", "costo", "parentela", "figura", "lat"];
 
   const fmt = n => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
